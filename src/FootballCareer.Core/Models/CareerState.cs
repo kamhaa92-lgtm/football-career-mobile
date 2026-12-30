@@ -13,7 +13,9 @@ namespace FootballCareer.Core.Models
 
         public CareerMode Mode { get; set; }
         public FootballCareer.Core.Localization.AppLanguage Language { get; set; } = FootballCareer.Core.Localization.AppLanguage.Arabic;
+        public DifficultyLevel Difficulty { get; set; } = DifficultyLevel.SemiPro;
         public MatchControlMode PreferredControlMode { get; set; } = MatchControlMode.FullTeam;
+        public ControlLayoutConfig ControlLayout { get; set; } = ControlLayoutConfig.CreateDefaultFcMobileLayout();
         public string ControlledClubId { get; set; } = string.Empty;
         public string? ControlledPlayerId { get; set; }
         public string ControlledPersonName { get; set; } = string.Empty;

@@ -48,7 +48,29 @@ namespace FootballCareer.Core.Localization
             ["label_fan_mood"] = ("رضا الجماهير", "Fan Mood"),
             ["label_board_conf"] = ("ثقة مجلس الإدارة", "Board Confidence"),
             ["label_follow_order"] = ("تنفيذ تعليمات المدرب", "Follow Coach Orders"),
-            ["label_ignore_order"] = ("تجاهل التعليمات", "Ignore Orders")
+            ["label_ignore_order"] = ("تجاهل التعليمات", "Ignore Orders"),
+
+            ["diff_amateur"] = ("مبتدئ", "Amateur"),
+            ["diff_semipro"] = ("شبه محترف", "Semi-Pro"),
+            ["diff_professional"] = ("محترف", "Professional"),
+            ["diff_legendary"] = ("أسطوري", "Legendary"),
+
+            ["ctrl_pass"] = ("تمرير", "PASS"),
+            ["ctrl_through"] = ("بينية", "THROUGH"),
+            ["ctrl_shoot"] = ("تسديد", "SHOOT"),
+            ["ctrl_sprint_skill"] = ("سرعة / مهارة", "SPRINT & SKILL"),
+            ["ctrl_switch"] = ("تبديل", "SWITCH"),
+            ["ctrl_tackle"] = ("تدخل", "TACKLE"),
+            ["ctrl_sprint_contain"] = ("سرعة / ضغط", "SPRINT"),
+            ["ctrl_2nd_def"] = ("ضغط ثانٍ", "2ND DEF"),
+            ["ctrl_gk_dive_l"] = ("ارتماء يسار", "DIVE L"),
+            ["ctrl_gk_dive_r"] = ("ارتماء يمين", "DIVE R"),
+            ["ctrl_gk_rush"] = ("خروج", "RUSH"),
+            ["ctrl_gk_claim"] = ("التقاط", "CLAIM"),
+            ["ctrl_gk_dist"] = ("توزيع", "DISTRIBUTE"),
+            ["ctrl_edit_layout"] = ("تعديل مكان وحجم الأزرار", "Customize Controls"),
+            ["ctrl_reset_layout"] = ("إعادة الافتراضي", "Reset Layout"),
+            ["ctrl_left_handed"] = ("وضع اليد اليسرى", "Left-Handed")
         };
 
         public static bool IsRightToLeft(AppLanguage language) => language == AppLanguage.Arabic;

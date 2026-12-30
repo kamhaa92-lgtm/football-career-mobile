@@ -25,6 +25,25 @@ namespace FootballCareer.Core.Simulation
             return (true, msg);
         }
 
+        public void SetDifficultyLevel(CareerSave save, DifficultyLevel level)
+        {
+            save.Difficulty = level;
+            var profile = DifficultyProfile.ForLevel(level);
+            save.NewsFeed.Add($"Difficulty set to {profile.NameEn} ({profile.NameAr}).");
+        }
+
+        public void UpdateControlButtonLayout(CareerSave save, ControlButtonId buttonId, float anchorX, float anchorY, float scale, float opacity = 0.88f, bool isVisible = true)
+        {
+            save.ControlLayout ??= ControlLayoutConfig.CreateDefaultFcMobileLayout();
+            save.ControlLayout.UpdateButton(buttonId, anchorX, anchorY, scale, opacity, isVisible);
+        }
+
+        public void ResetControlLayout(CareerSave save, bool leftHanded = false)
+        {
+            save.ControlLayout ??= ControlLayoutConfig.CreateDefaultFcMobileLayout(leftHanded);
+            save.ControlLayout.ResetToDefault(leftHanded);
+        }
+
         // ============================================================
         // 2. MANAGER POWERS (FORMATION, POSITIONS, TACTICS, SUBS)
         // ============================================================

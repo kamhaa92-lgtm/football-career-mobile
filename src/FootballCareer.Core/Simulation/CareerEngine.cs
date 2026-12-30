@@ -113,7 +113,7 @@ namespace FootballCareer.Core.Simulation
             {
                 var home = clubMap[fx.HomeClubId];
                 var away = clubMap[fx.AwayClubId];
-                var matchResult = _matchEngine.Simulate(fx, home, away);
+                var matchResult = _matchEngine.Simulate(fx, home, away, save.ControlledClubId, save.Difficulty);
                 results.Add(matchResult);
                 save.MatchHistory.Add(matchResult);
 

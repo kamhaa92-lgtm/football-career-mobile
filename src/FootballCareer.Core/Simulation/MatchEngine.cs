@@ -14,7 +14,7 @@ namespace FootballCareer.Core.Simulation
             _rng = seed.HasValue ? new Random(seed.Value) : new Random();
         }
 
-        public MatchResult Simulate(Fixture fixture, Club home, Club away)
+        public MatchResult Simulate(Fixture fixture, Club home, Club away, string? controlledClubId = null, DifficultyLevel difficulty = DifficultyLevel.SemiPro)
         {
             var result = new MatchResult
             {
@@ -24,7 +24,9 @@ namespace FootballCareer.Core.Simulation
                 AwayClubId = away.Id
             };
 
-            // Home advantage + manager + tactics
+            var diffProfile = DifficultyProfile.ForLevel(difficulty);
+
+            // Home advantage + manager + tactics + difficulty offset for AI opponent
             double homeAtk = home.CalculateLineStrength(Position.ST, Position.LW, Position.RW, Position.CAM) + 2.5;
             double homeMid = home.CalculateLineStrength(Position.CM, Position.CDM, Position.CAM) + 2.0;
             double homeDef = home.CalculateLineStrength(Position.CB, Position.LB, Position.RB, Position.CDM) + 2.0;
@@ -32,6 +34,22 @@ namespace FootballCareer.Core.Simulation
             double awayAtk = away.CalculateLineStrength(Position.ST, Position.LW, Position.RW, Position.CAM);
             double awayMid = away.CalculateLineStrength(Position.CM, Position.CDM, Position.CAM);
             double awayDef = away.CalculateLineStrength(Position.CB, Position.LB, Position.RB, Position.CDM);
+
+            if (!string.IsNullOrEmpty(controlledClubId))
+            {
+                if (home.Id == controlledClubId)
+                {
+                    awayAtk += diffProfile.SimulationStrengthOffset;
+                    awayMid += diffProfile.SimulationStrengthOffset;
+                    awayDef += diffProfile.SimulationStrengthOffset;
+                }
+                else if (away.Id == controlledClubId)
+                {
+                    homeAtk += diffProfile.SimulationStrengthOffset;
+                    homeMid += diffProfile.SimulationStrengthOffset;
+                    homeDef += diffProfile.SimulationStrengthOffset;
+                }
+            }
 
             ApplyTacticalModifiers(home.Tactics, ref homeAtk, ref homeMid, ref homeDef);
             ApplyTacticalModifiers(away.Tactics, ref awayAtk, ref awayMid, ref awayDef);
