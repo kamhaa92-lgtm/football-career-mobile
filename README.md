@@ -12,11 +12,12 @@
 - `src/FootballCareer.Cli/` — برنامج تجريبي لعرض المسارات الأربع وتصدير قاعدة البيانات بصيغ `JSON` و`CSV`.
 - `tests/FootballCareer.Core.Tests/` — اختبارات وحدة (`xUnit`) لضمان دقة المحاكاة والحفظ.
 - `data/` — قاعدة بيانات دوري خيالي 100% آمن قانونياً (`league_alpha.json`, `clubs.csv`, `players.csv`, `balance_params.csv`).
+- `unity/FootballCareerUnity/` — مشروع **Unity Personal (3D URP)** جاهز بالسكربتات الأساسية: `GameManager`, `BallPhysicsController`, `PitchInputController` (الأوضاع الـ 4 للتحكم)، `CameraRigController`, و`MatchHUDController` — راجع [`unity/UNITY_SETUP_GUIDE.md`](unity/UNITY_SETUP_GUIDE.md).
 - `docs/` — وثيقة تصميم اللعبة (`GDD.md`) ودليل الأصول المجانية والنشر على المتاجر (`ASSET_AND_STORE_GUIDE.md`).
 
 ## التشغيل السريع (مجاني 100%)
 ```bash
-dotnet test
+dotnet test   # 10 / 10 tests passing
 dotnet run --project src/FootballCareer.Cli
 ```
 

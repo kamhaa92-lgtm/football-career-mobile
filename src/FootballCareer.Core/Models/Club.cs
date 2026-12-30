@@ -31,15 +31,26 @@ namespace FootballCareer.Core.Models
         public int StadiumLevel { get; set; } = 1;              // 1-5
         public int TrainingFacilityLevel { get; set; } = 1;     // 1-5
         public int YouthAcademyLevel { get; set; } = 1;         // 1-5
+        public int TicketPriceTier { get; set; } = 2;           // 1 (Low) - 4 (Premium)
         public long SponsorIncomePerWeek { get; set; } = 250_000;
         public int TargetLeaguePosition { get; set; } = 4;
 
         public TacticalStyle Tactics { get; set; } = TacticalStyle.Balanced;
+        public TacticalInstructions TacticalPlan { get; set; } = new TacticalInstructions();
+        public List<LineupAssignment> Lineup { get; set; } = new List<LineupAssignment>();
+        public List<string> ActiveSponsorNames { get; set; } = new List<string>();
         public ManagerProfile Manager { get; set; } = new ManagerProfile();
         public List<Player> Squad { get; set; } = new List<Player>();
 
         public long WeeklyWageBill => Squad.Sum(p => p.WeeklyWage) + Manager.WeeklySalary;
-        public long MatchdayRevenue => 180_000L + StadiumLevel * 120_000L + FanMood * 1_500L;
+        public long MatchdayRevenue
+        {
+            get
+            {
+                double tierMult = TicketPriceTier switch { 1 => 0.78, 2 => 1.0, 3 => 1.22, _ => 1.38 };
+                return (long)Math.Round((180_000L + StadiumLevel * 120_000L + FanMood * 1_500L) * tierMult);
+            }
+        }
 
         public double CalculateLineStrength(params Position[] positions)
         {

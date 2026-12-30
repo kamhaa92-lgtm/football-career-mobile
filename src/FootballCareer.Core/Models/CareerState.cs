@@ -12,9 +12,20 @@ namespace FootballCareer.Core.Models
         public int SchemaVersion { get; set; } = 1;
 
         public CareerMode Mode { get; set; }
+        public MatchControlMode PreferredControlMode { get; set; } = MatchControlMode.FullTeam;
         public string ControlledClubId { get; set; } = string.Empty;
         public string? ControlledPlayerId { get; set; }
         public string ControlledPersonName { get; set; } = string.Empty;
+
+        // Player & Goalkeeper obedience / coach relationship
+        public int CoachTrust { get; set; } = 65;                  // 0-100
+        public int TrainingStreak { get; set; } = 0;               // Consecutive sessions attended
+        public SquadRoleStatus SquadRole { get; set; } = SquadRoleStatus.Rotation;
+        public List<CoachInstruction> CoachInstructions { get; set; } = new List<CoachInstruction>();
+
+        // Markets for Club President
+        public List<ManagerProfile> AvailableManagers { get; set; } = new List<ManagerProfile>();
+        public List<SponsorDeal> AvailableSponsors { get; set; } = new List<SponsorDeal>();
 
         public int Season { get; set; } = 1;
         public int CurrentRound { get; set; } = 1;

@@ -6,7 +6,7 @@ using FootballCareer.Core.Models;
 
 namespace FootballCareer.Core.Simulation
 {
-    public class CareerEngine
+    public partial class CareerEngine
     {
         private readonly MatchEngine _matchEngine;
         private readonly Random _rng;
@@ -29,11 +29,14 @@ namespace FootballCareer.Core.Simulation
             {
                 SaveName = $"{mode} - {personName}",
                 Mode = mode,
+                PreferredControlMode = CareerControlRules.GetDefaultControlMode(mode),
                 ControlledClubId = club.Id,
                 ControlledPersonName = personName,
                 LeagueName = db.LeagueName,
                 Clubs = db.Clubs,
-                Fixtures = LeagueScheduler.GenerateDoubleRoundRobin(db.Clubs)
+                Fixtures = LeagueScheduler.GenerateDoubleRoundRobin(db.Clubs),
+                AvailableManagers = CreateDefaultManagerMarket(),
+                AvailableSponsors = CreateDefaultSponsorMarket()
             };
 
             if (mode == CareerMode.Player || mode == CareerMode.Goalkeeper)
@@ -68,6 +71,9 @@ namespace FootballCareer.Core.Simulation
                 club.Squad.Add(hero);
                 save.ControlledPlayerId = hero.Id;
                 save.PersonalFunds = 25_000;
+                save.CoachTrust = 65;
+                save.SquadRole = SquadRoleStatus.Rotation;
+                IssueNextCoachInstruction(save);
                 save.NewsFeed.Add($"Welcome! {personName} signs a youth pro contract with {club.Name} ({actualPos}).");
             }
             else if (mode == CareerMode.Manager)
@@ -75,11 +81,13 @@ namespace FootballCareer.Core.Simulation
                 club.Manager.Name = personName;
                 club.Manager.Rating = 72;
                 save.PersonalFunds = 100_000;
+                InitializeDefaultLineup(club);
                 save.NewsFeed.Add($"{personName} appointed head coach of {club.Name}. Target: Top {club.TargetLeaguePosition}.");
             }
             else if (mode == CareerMode.President)
             {
                 save.PersonalFunds = 5_000_000;
+                InitializeDefaultLineup(club);
                 save.NewsFeed.Add($"{personName} elected club president of {club.Name}! Budget: ${club.Budget:N0}.");
             }
 
@@ -161,7 +169,10 @@ namespace FootballCareer.Core.Simulation
 
                 ApplyTrainingBoost(hero, focus, facilityBonus);
                 hero.Stamina = Math.Max(25, hero.Stamina - 10);
-                var msg = $"{hero.Name} completed {focus} training. Overall is now {hero.Overall} (Stamina {hero.Stamina}).";
+                save.TrainingStreak++;
+                save.CoachTrust = Math.Min(100, save.CoachTrust + 3);
+                UpdateSquadRoleFromTrust(save);
+                var msg = $"{hero.Name} completed {focus} training (Streak: {save.TrainingStreak}, Coach Trust: {save.CoachTrust}). Overall is now {hero.Overall} (Stamina {hero.Stamina}).";
                 save.NewsFeed.Add(msg);
                 return msg;
             }
