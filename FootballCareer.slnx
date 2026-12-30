@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FootballCareer.Cli/FootballCareer.Cli.csproj" />
+    <Project Path="src/FootballCareer.Core/FootballCareer.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FootballCareer.Core.Tests/FootballCareer.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,27 @@
+# .NET / C#
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+saves/
+
+# Unity (future integration)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+UserSettings/
+MemoryCaptures/
+
+# Godot (future integration)
+.godot/
+*.translation
+
+# OS
+.DS_Store
+Thumbs.db

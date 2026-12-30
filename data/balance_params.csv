@@ -1,0 +1,14 @@
+Parameter,Value,Notes
+LeagueClubsCount,8,Starter fictional league (expandable to 16-20 clubs)
+SquadSizePerClub,16,2 GK + 5 DEF + 4 MID + 5 ATT/WING
+MatchesPerSeason,14,Double round-robin (home and away)
+HomeAdvantageAttackBonus,2.5,Added to home attacking strength
+HomeAdvantageMidfieldBonus,2.0,Added to home midfield strength
+HomeAdvantageDefenseBonus,2.0,Added to home defense strength
+BaseChanceProbPerSlice,0.26,Per 3-minute tactical slice (30 slices/match)
+PenaltyChancePerAttack,0.055,Probability an attack leads to a penalty
+StadiumUpgradeBaseCostUSD,4000000,Multiplied by current stadium level (1-4)
+TrainingUpgradeBaseCostUSD,2500000,Multiplied by current training level (1-4)
+MatchdayBaseRevenueUSD,180000,+120000 per stadium level + 1500 per fan mood point
+PlayerAgeDeclineStart,31,Natural Pace and Physical decline per season
+YouthGrowthEndAge,22,Auto-growth every new season if Overall < Potential

@@ -1,0 +1,9 @@
+﻿Id,Name,ShortCode,City,Stadium,Reputation,BudgetUSD,StadiumLevel,TrainingLevel,AcademyLevel,WeeklySponsorUSD,WeeklyWagesUSD,TargetPosition,Tactics,ManagerName,ManagerRating
+cairo_pharaohs,Cairo Sun FC,CSN,Cairo,Nile Crown Arena,80,35000000,3,3,3,400000,1355800,1,Balanced,Marwan Fawzy,76
+alex_harbor,Alexandria Harbor SC,AHB,Alexandria,Lighthouse Park,76,26000000,3,3,2,386000,1077740,2,Possession,Bassam Soliman,69
+giza_obelisks,Giza Pyramids Utd,GPU,Giza,Golden Horizon Stadium,74,24000000,3,2,2,379000,925660,3,Balanced,Kareem Lutfi,66
+delta_knights,Delta Knights,DLK,Mansoura,Green Valley Ground,70,16000000,2,2,2,365000,641480,4,ParkTheBus,Marwan Radi,68
+canal_anchors,Canal Anchors,CNA,Ismailia,Suez Breeze Stadium,68,13000000,2,2,1,358000,586420,5,Balanced,Hassan Shaker,64
+luxor_eagles,Luxor Eagles,LXE,Luxor,Temple View Arena,66,11000000,2,1,1,351000,486360,6,ParkTheBus,Hassan Fawzy,59
+coastal_waves,Red Sea Waves,RSW,Hurghada,Coral Bay Park,64,9500000,1,1,1,344000,355340,7,ParkTheBus,Fares Sabry,57
+oasis_lions,Oasis Lions,OSL,Siwa,Palm Citadel,62,8000000,1,1,1,337000,243820,8,Possession,Kareem Fawzy,57
