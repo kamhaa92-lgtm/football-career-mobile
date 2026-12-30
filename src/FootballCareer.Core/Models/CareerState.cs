@@ -12,6 +12,7 @@ namespace FootballCareer.Core.Models
         public int SchemaVersion { get; set; } = 1;
 
         public CareerMode Mode { get; set; }
+        public FootballCareer.Core.Localization.AppLanguage Language { get; set; } = FootballCareer.Core.Localization.AppLanguage.Arabic;
         public MatchControlMode PreferredControlMode { get; set; } = MatchControlMode.FullTeam;
         public string ControlledClubId { get; set; } = string.Empty;
         public string? ControlledPlayerId { get; set; }

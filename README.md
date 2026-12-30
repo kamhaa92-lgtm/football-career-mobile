@@ -1,6 +1,6 @@
-# Football Career Mobile
+# FOOTBALL EMPIR
 
-لعبة كرة قدم موبايل أوفلاين (Android & iOS) تجمع **4 مسارات مهنية** فوق نواة محاكاة واحدة بلغة `C#` متوافقة مع **Unity Personal** و**Godot 4 (.NET)**:
+لعبة كرة قدم موبايل أوفلاين (Android & iOS) **بلغتين اختياريتين (عربي RTL / إنجليزي LTR)** تجمع **4 مسارات مهنية** فوق نواة محاكاة واحدة بلغة `C#` متوافقة مع **Unity Personal (3D URP)** و**Godot 4 (.NET)**:
 
 1. **مسيرة اللاعب (Player Career)**
 2. **مسيرة حارس المرمى (Goalkeeper Career)**

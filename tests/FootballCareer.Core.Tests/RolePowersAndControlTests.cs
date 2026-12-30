@@ -127,4 +127,14 @@ public class RolePowersAndControlTests
         Assert.True(ignoreOk);
         Assert.True(save.CoachTrust < trustAfterFollow);
     }
+
+    [Fact]
+    public void Localization_SupportsArabicAndEnglishWithRtlFlag()
+    {
+        Assert.Equal("FOOTBALL EMPIR", FootballCareer.Core.Localization.LocalizationService.GameTitle);
+        Assert.True(FootballCareer.Core.Localization.LocalizationService.IsRightToLeft(FootballCareer.Core.Localization.AppLanguage.Arabic));
+        Assert.False(FootballCareer.Core.Localization.LocalizationService.IsRightToLeft(FootballCareer.Core.Localization.AppLanguage.English));
+        Assert.Equal("مسيرة حارس مرمى", FootballCareer.Core.Localization.LocalizationService.GetCareerModeName(CareerMode.Goalkeeper, FootballCareer.Core.Localization.AppLanguage.Arabic));
+        Assert.Equal("Goalkeeper Career", FootballCareer.Core.Localization.LocalizationService.GetCareerModeName(CareerMode.Goalkeeper, FootballCareer.Core.Localization.AppLanguage.English));
+    }
 }
