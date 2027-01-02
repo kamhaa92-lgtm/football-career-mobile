@@ -7,21 +7,21 @@ namespace FootballCareer.Unity
 {
     /// <summary>
     /// Full 22-player live tactical AI coordinator inside Unity 3D.
-    /// Executes PitchFormationAndAI for both Home (11) and Away (11) teams,
-    /// seamlessly handing off whichever player is currently controlled by the user.
+    /// Fixed: realistic 4-4-2 position mapping, active club TacticalPlan sync,
+    /// pitch boundary clamping, and null safety on ball/transforms.
     /// </summary>
     public class MatchAIController : MonoBehaviour
     {
         [Header("Scene References")]
         [SerializeField] private PitchInputController inputController;
         [SerializeField] private BallPhysicsController ball;
-        [SerializeField] private List<Transform> homePlayers = new List<Transform>(); // Index 0 = GK, 1..10 = outfield
-        [SerializeField] private List<Transform> awayPlayers = new List<Transform>(); // Index 0 = GK, 1..10 = outfield
+        [SerializeField] private List<Transform> homePlayers = new List<Transform>();
+        [SerializeField] private List<Transform> awayPlayers = new List<Transform>();
 
         [Header("Tactics & Difficulty")]
         public DifficultyLevel Difficulty = DifficultyLevel.SemiPro;
-        public TacticalInstructions HomeTactics = new TacticalInstructions();
-        public TacticalInstructions AwayTactics = new TacticalInstructions();
+        public TacticalInstructions HomeTactics = new TacticalInstructions { Formation = Formation.F442 };
+        public TacticalInstructions AwayTactics = new TacticalInstructions { Formation = Formation.F442 };
         public bool HomeHasPossession = true;
 
         [Header("Movement Tuning")]
@@ -35,6 +35,16 @@ namespace FootballCareer.Unity
 
         private float _decisionTimer;
         private DifficultyProfile _diffProfile;
+        private bool _secondDefenderPressing;
+        private readonly Dictionary<Transform, Vector3> _vel = new Dictionary<Transform, Vector3>();
+
+        private static readonly Position[] DefaultSlotPositions =
+        {
+            Position.GK,
+            Position.LB, Position.CB, Position.CB, Position.RB,
+            Position.LW, Position.CM, Position.CM, Position.RW,
+            Position.ST, Position.ST
+        };
 
         private void Awake()
         {
@@ -43,10 +53,47 @@ namespace FootballCareer.Unity
             InitStates(awayPlayers, _awayStates, false);
         }
 
+        private bool _userDifficultyLocked;
         public void SetDifficulty(DifficultyLevel level)
         {
             Difficulty = level;
             _diffProfile = DifficultyProfile.ForLevel(level);
+            _userDifficultyLocked = true; // menu choice wins over legacy save sync
+        }
+
+        private static readonly Position[][] FormationSlots =
+        {
+            // F433, F442, F4231, F352, F532, F4141 (enum order)
+            new[] { Position.GK, Position.LB, Position.CB, Position.CB, Position.RB, Position.CDM, Position.CM, Position.CM, Position.LW, Position.ST, Position.RW },
+            new[] { Position.GK, Position.LB, Position.CB, Position.CB, Position.RB, Position.LW, Position.CM, Position.CM, Position.RW, Position.ST, Position.ST },
+            new[] { Position.GK, Position.LB, Position.CB, Position.CB, Position.RB, Position.CDM, Position.CDM, Position.LW, Position.CAM, Position.RW, Position.ST },
+            new[] { Position.GK, Position.CB, Position.CB, Position.CB, Position.LW, Position.CM, Position.CDM, Position.CM, Position.RW, Position.ST, Position.ST },
+            new[] { Position.GK, Position.LB, Position.CB, Position.CB, Position.CB, Position.RB, Position.CM, Position.CDM, Position.CM, Position.ST, Position.ST },
+            new[] { Position.GK, Position.LB, Position.CB, Position.CB, Position.RB, Position.CDM, Position.LW, Position.CM, Position.CM, Position.RW, Position.ST },
+        };
+
+        public void SetFormations(Formation home, Formation away)
+        {
+            HomeTactics = new TacticalInstructions { Formation = home, Mentality = Mentality.Balanced, Pressing = PressingIntensity.MidBlock };
+            AwayTactics = new TacticalInstructions
+            {
+                Formation = away,
+                Mentality = away == Formation.F532 ? Mentality.Defensive : Mentality.Balanced,
+                Pressing = _diffProfile != null && _diffProfile.PressingAggression > 0.7f ? PressingIntensity.HighPress : PressingIntensity.MidBlock
+            };
+            ApplySlots(_homeStates, home);
+            ApplySlots(_awayStates, away);
+        }
+
+        private static void ApplySlots(System.Collections.Generic.List<AiAgentState> states, Formation f)
+        {
+            var slots = FormationSlots[Mathf.Clamp((int)f, 0, FormationSlots.Length - 1)];
+            for (int i = 0; i < states.Count && i < slots.Length; i++) states[i].Position = slots[i];
+        }
+
+        public void TriggerSecondDefenderPress(bool active)
+        {
+            _secondDefenderPressing = active;
         }
 
         private void InitStates(List<Transform> transforms, List<AiAgentState> states, bool isHome)
@@ -55,12 +102,13 @@ namespace FootballCareer.Unity
             string prefix = isHome ? "H" : "A";
             for (int i = 0; i < transforms.Count && i < 11; i++)
             {
+                if (transforms[i] == null) continue;
                 states.Add(new AiAgentState
                 {
                     SlotIndex = i,
                     PlayerId = $"{prefix}_{i}",
                     IsHomeTeam = isHome,
-                    Position = i == 0 ? Position.GK : (i <= 4 ? Position.CB : (i <= 7 ? Position.CM : Position.ST)),
+                    Position = DefaultSlotPositions[Mathf.Clamp(i, 0, DefaultSlotPositions.Length - 1)],
                     WorldPos = ToPitchVec2(transforms[i].position)
                 });
             }
@@ -69,9 +117,18 @@ namespace FootballCareer.Unity
         private void Update()
         {
             if (ball == null) return;
-            if (GameManager.Instance?.ActiveSave != null && GameManager.Instance.ActiveSave.Difficulty != Difficulty)
+            if (MatchPhase2Controller.IsPlayStopped) return; // laws: hold shape at restarts
+
+            var save = GameManager.Instance?.ActiveSave;
+            if (save != null)
             {
-                SetDifficulty(GameManager.Instance.ActiveSave.Difficulty);
+                if (!_userDifficultyLocked && save.Difficulty != Difficulty)
+                {
+                    Difficulty = save.Difficulty;
+                    _diffProfile = DifficultyProfile.ForLevel(Difficulty);
+                }
+                var club = save.Clubs.Find(c => c.Id == save.ControlledClubId);
+                if (club?.TacticalPlan != null) HomeTactics = club.TacticalPlan;
             }
 
             SyncStates(homePlayers, _homeStates);
@@ -96,7 +153,9 @@ namespace FootballCareer.Unity
             for (int i = 0; i < states.Count && i < transforms.Count; i++)
             {
                 if (transforms[i] == null) continue;
-                states[i].WorldPos = ToPitchVec2(transforms[i].position);
+                states[i].WorldPos = transforms[i].gameObject.activeInHierarchy
+                    ? ToPitchVec2(transforms[i].position)
+                    : new Vec2(-100f, -100f); // sent off: out of every decision
                 states[i].HasBall = false;
             }
         }
@@ -117,7 +176,7 @@ namespace FootballCareer.Unity
                 if (d < best) { best = d; closest = s; }
             }
 
-            if (closest != null && best <= 4.8f) // ~2.2m control radius
+            if (closest != null && best <= 4.8f)
             {
                 closest.HasBall = true;
                 HomeHasPossession = closest.IsHomeTeam;
@@ -147,7 +206,7 @@ namespace FootballCareer.Unity
             for (int i = 0; i < states.Count && i < transforms.Count; i++)
             {
                 Transform actor = transforms[i];
-                if (actor == null || actor == humanActor) continue;
+                if (actor == null || actor == humanActor || !actor.gameObject.activeInHierarchy) continue;
                 var state = states[i];
 
                 if (!_cachedDecisions.TryGetValue(state.PlayerId, out var decision)) continue;
@@ -161,10 +220,28 @@ namespace FootballCareer.Unity
                         if (state.HasBall)
                         {
                             Vector3 targetWorld = ToUnityWorld(decision.TargetPosition);
-                            Vector3 dir = (targetWorld - actor.position).normalized;
-                            float loft = decision.Action == AiDecisionType.ClearBall ? 0.42f : (decision.Action == AiDecisionType.Shoot ? 0.16f : 0.04f);
+                            Vector3 dir = (targetWorld - actor.position);
+                            dir.y = 0f;
+                            if (dir.sqrMagnitude < 0.01f) dir = actor.forward;
+                            dir.Normalize();
+
+                            float loft = decision.Action == AiDecisionType.ClearBall ? 0.38f : (decision.Action == AiDecisionType.Shoot ? 0.14f : 0.03f);
                             float power = Mathf.Lerp(10f, 25f, decision.Power01);
-                            float err = (1f - (decision.Action == AiDecisionType.Shoot ? _diffProfile.ShotPrecision : _diffProfile.PassAccuracy)) * 0.12f;
+                            // Phase 2: wide player in final third whips a cross for a header.
+                            bool wideFinalThird = Mathf.Abs(actor.position.z) > 19f &&
+                                (state.IsHomeTeam ? actor.position.x > 27f : actor.position.x < -27f);
+                            if (wideFinalThird && decision.Action != AiDecisionType.Shoot && decision.Action != AiDecisionType.ClearBall)
+                            {
+                                float sign = state.IsHomeTeam ? 1f : -1f;
+                                Vector3 crossTarget = new Vector3(sign * 45.8f, 2.0f, Random.Range(-4f, 4f));
+                                Vector3 crossDir = crossTarget - actor.position;
+                                crossDir.y += crossDir.magnitude * 0.16f;
+                                ball.Kick(crossDir, Mathf.Clamp(crossDir.magnitude * 0.95f, 13f, 21f),
+                                    Vector3.up * -Mathf.Sign(actor.position.z) * 8f, actor);
+                                state.HasBall = false;
+                                continue;
+                            }
+                            float err = (1f - (decision.Action == AiDecisionType.Shoot ? _diffProfile.ShotPrecision : _diffProfile.PassAccuracy)) * 0.10f;
                             dir += new Vector3(Random.Range(-err, err), loft, Random.Range(-err, err));
                             ball.Kick(dir, power, Vector3.zero, actor);
                             state.HasBall = false;
@@ -173,21 +250,48 @@ namespace FootballCareer.Unity
 
                     default:
                         Vector3 moveTarget = ToUnityWorld(decision.TargetPosition);
+                        if (_secondDefenderPressing && skipControlledActor && !HomeHasPossession &&
+                            decision.Action == AiDecisionType.SecondDefenderCover && ball != null)
+                        {
+                            moveTarget = ball.transform.position;
+                        }
                         Vector3 toTarget = moveTarget - actor.position;
                         toTarget.y = 0f;
-                        if (toTarget.sqrMagnitude > 0.25f)
+                        float distT = toTarget.magnitude;
+                        float speed = (state.SlotIndex == 0 ? gkSpeed : basePlayerSpeed) * (state.IsHomeTeam ? 1f : _diffProfile.SprintSpeedMultiplier) * (MatchPhase2Controller.Instance != null ? MatchPhase2Controller.Instance.GetSpeedFactor(actor) : 1f);
+                        // v2.6 human movement: arrive-slowing + acceleration +
+                        // separation so players don't slide, jitter or overlap.
+                        Vector3 desired = distT > 0.15f
+                            ? toTarget.normalized * (speed * Mathf.Clamp01(distT / 2.6f))
+                            : Vector3.zero;
+                        foreach (var other in (state.IsHomeTeam ? homePlayers : awayPlayers))
                         {
-                            float speed = (state.SlotIndex == 0 ? gkSpeed : basePlayerSpeed) * _diffProfile.SprintSpeedMultiplier;
-                            Vector3 step = toTarget.normalized * (speed * Time.deltaTime);
-                            actor.Translate(step, Space.World);
-                            actor.forward = Vector3.Slerp(actor.forward, toTarget.normalized, Time.deltaTime * rotationLerpSpeed);
+                            if (other == null || other == actor || !other.gameObject.activeInHierarchy) continue;
+                            Vector3 away = actor.position - other.position; away.y = 0f;
+                            float d = away.magnitude;
+                            if (d > 0.01f && d < 1.15f) desired += away.normalized * ((1.15f - d) * 3.2f);
+                        }
+                        Vector3 vel = _vel.TryGetValue(actor, out var vv) ? vv : Vector3.zero;
+                        vel = Vector3.MoveTowards(vel, desired, 19f * Time.deltaTime);
+                        _vel[actor] = vel;
+                        if (vel.sqrMagnitude > 0.0004f)
+                        {
+                            Vector3 nextPos = actor.position + vel * Time.deltaTime;
+                            nextPos.x = Mathf.Clamp(nextPos.x, -51.5f, 51.5f);
+                            nextPos.z = Mathf.Clamp(nextPos.z, -33.0f, 33.0f);
+                            nextPos.y = Mathf.Max(0f, nextPos.y);
+                            actor.position = nextPos;
+                            Vector3 face = desired.sqrMagnitude > 0.2f ? desired : vel; face.y = 0f;
+                            if (face.sqrMagnitude > 0.01f)
+                                actor.rotation = Quaternion.RotateTowards(actor.rotation,
+                                    Quaternion.LookRotation(face.normalized, Vector3.up),
+                                    Mathf.Lerp(650f, 280f, Mathf.Clamp01(vel.magnitude / 8f)) * Time.deltaTime);
                         }
                         break;
                 }
             }
         }
 
-        // Map Unity world X/Z (center at 0,0) <-> FIFA pitch 105m x 68m
         private static Vec2 ToPitchVec2(Vector3 worldPos) =>
             new Vec2(worldPos.x + 52.5f, worldPos.z + 34f);
 

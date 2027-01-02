@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using FootballCareer.Core.Models;
 
 namespace FootballCareer.Unity
@@ -16,8 +15,7 @@ namespace FootballCareer.Unity
 
     /// <summary>
     /// FC Mobile-exact Attack / Defense / Goalkeeper button controller.
-    /// Automatically swaps Attack vs Defense clusters based on possession,
-    /// and applies saved position, scale, opacity, and visibility per button.
+    /// Fixed: Sprint preserves joystick direction (SetSprint), Second Defender wired to AI.
     /// </summary>
     public class FCMobileControlsController : MonoBehaviour
     {
@@ -86,13 +84,14 @@ namespace FootballCareer.Unity
         public void OnPressPass() => pitchInput?.ActionPass(throughBall: false);
         public void OnPressThrough() => pitchInput?.ActionPass(throughBall: true);
         public void OnPressShoot(float charge01 = 0.72f) => pitchInput?.ActionShoot(charge01);
-        public void OnPressSprintSkill(bool held) => pitchInput?.SetMoveInput(Vector2.zero, held);
+        public void OnPressSprintSkill(bool held) => pitchInput?.SetSprint(held);
 
         // ---- FC Mobile Defense Buttons ----
         public void OnPressSwitchPlayer() => pitchInput?.ActionSwitchPlayer();
-        public void OnPressTackle() => pitchInput?.ActionPass(throughBall: false); // Wire to tackle hitbox/animation
-        public void OnPressSprintContain(bool held) => pitchInput?.SetMoveInput(Vector2.zero, held);
-        public void OnPressSecondDefender() { /* Triggers secondary AI press on ball carrier */ }
+        public void OnPressTackle() => pitchInput?.ActionTackle();
+        public void OnPressSprintContain(bool held) => pitchInput?.SetSprint(held);
+        public void OnPressSecondDefender(bool held) => matchAI?.TriggerSecondDefenderPress(held);
+        public void OnPressSecondDefender() => matchAI?.TriggerSecondDefenderPress(true);
 
         // ---- Goalkeeper Lock Buttons ----
         public void OnPressGkDiveLeft() => pitchInput?.ActionGoalkeeperDive(-1f);

@@ -70,6 +70,14 @@ namespace FootballCareer.Unity
             }
         }
 
+        private void OnDisable()
+        {
+            if (sizeSlider != null)
+                sizeSlider.onValueChanged.RemoveListener(OnSizeSliderChanged);
+            if (opacitySlider != null)
+                opacitySlider.onValueChanged.RemoveListener(OnOpacitySliderChanged);
+        }
+
         public void SelectButton(DraggableControlHandle handle)
         {
             _selected = handle;
