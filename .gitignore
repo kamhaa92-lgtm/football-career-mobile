@@ -25,3 +25,10 @@ MemoryCaptures/
 # OS
 .DS_Store
 Thumbs.db
+
+# Never commit builds/secrets
+*.apk
+*.aab
+*.keystore
+*.idsig
+unity/FootballCareerUnity/Library/
